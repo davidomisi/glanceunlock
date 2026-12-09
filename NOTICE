@@ -1,0 +1,53 @@
+Glance
+Face unlock for the Mac with a Logitech Brio infrared camera.
+Copyright (C) 2026 David Omisi
+
+Glance is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. It comes without any warranty. The full text
+is in LICENSE.
+
+Third-party parts
+=================
+
+SFace face recognition model
+  From:     OpenCV Zoo, models/face_recognition_sface
+            (https://github.com/opencv/opencv_zoo, https://huggingface.co/opencv/face_recognition_sface),
+            file face_recognition_sface_2021dec.onnx,
+            sha256 0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79.
+            Model by Yaoyao Zhong, ONNX conversion by Chengrui Wang.
+  Licence:  Apache License 2.0 (docs/licenses/Apache-2.0.txt).
+  Changes:  converted from ONNX to Core ML by tools/convert-sface.py and compiled with
+            coremlcompiler. The weights are not retrained or altered.
+  In a binary release: /Library/Application Support/Glance/bin/SFace.mlmodelc.
+  Not in this repository: tools/convert-sface.py downloads the ONNX file and checks the sha256.
+
+libusb 1.0.27
+  From:     https://github.com/libusb/libusb, release tarball libusb-1.0.27.tar.bz2,
+            sha256 ffaa41d741a8a3bee244ac8e54a72ea05bf2879663c098c82fc5757853441575.
+  Licence:  GNU Lesser General Public License, version 2.1 or later (docs/licenses/LGPL-2.1.txt).
+  Changes:  none.
+  In a binary release: linked statically into
+            /Library/Application Support/Glance/bin/glanced.
+  Not in this repository: tools/build-libusb.sh downloads the tarball, checks the sha256 and
+            builds it.
+  Relinking: the LGPL asks that you can replace the library in a program that links it
+            statically. The complete source of Glance and the scripts that build it are public
+            under the GPL, and every binary release is published together with the libusb
+            source tarball it was built from (tools/release.sh puts it next to the package).
+            With those you can change or replace libusb and build glanced again with
+            tools/build-libusb.sh and tools/build.sh.
+
+Used for testing only, not in this repository and not in any release
+====================================================================
+
+Labeled Faces in the Wild (University of Massachusetts Amherst, http://vis-www.cs.umass.edu/lfw/)
+  tools/far.py measures the false accept rate of SFace on it. Whoever runs that script
+  downloads the dataset. No image and no embedding from it is stored here or shipped.
+
+YuNet face detection model (OpenCV Zoo, models/face_detection_yunet, MIT License)
+  tools/far.py uses it to align the dataset's photos. Glance itself finds faces with Apple's
+  Vision framework.
+
+In a binary release this file and LICENSE are in Glance.app/Contents/Resources, and the two
+texts from docs/licenses/ are in Glance.app/Contents/Resources/licenses.

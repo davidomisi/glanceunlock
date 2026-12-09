@@ -1,0 +1,20 @@
+.build/
+.venv/
+models/
+build/
+*.xcodeproj
+DerivedData/
+.DS_Store
+Vendor/
+# Biometric and capture data never enters git: frames, embeddings, enrolment fixtures.
+fixtures/
+*.raw
+*.npy
+*.png
+*.jpg
+*.mlmodelc
+# Site screenshots come from the app's demo mode (App/Snapshot.swift), never a real face.
+!site/img/main-ready-dark.png
+!site/img/main-ready-light.png
+!site/img/setup-scan-dark.png
+!site/img/setup-scan-light.png

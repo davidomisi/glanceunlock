@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Glance: face unlock for macOS</title>
+<meta name="description" content="Free, open-source face unlock for macOS, using the infrared camera in a Logitech Brio 4K.">
+<style>
+  :root {
+    --page: #fbfbfd;
+    --surface: #f5f5f7;
+    --text: #1d1d1f;
+    --secondary: #6e6e73;
+    --link: #0066cc;
+    --button: #0071e3;
+    --button-hover: #0077ed;
+    --window-shadow: 0 0 1px rgb(0 0 0 / 0.3), 0 36px 80px rgb(0 0 0 / 0.28), 0 12px 24px rgb(0 0 0 / 0.1);
+    --sheet-shadow: 0 0 1px rgb(0 0 0 / 0.25), 0 16px 40px rgb(0 0 0 / 0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #000;
+      --surface: #161617;
+      --text: #f5f5f7;
+      --secondary: #86868b;
+      --link: #2997ff;
+      --window-shadow: 0 0 0 1px rgb(255 255 255 / 0.26), 0 36px 80px rgb(0 0 0 / 0.7);
+      --sheet-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 16px 40px rgb(0 0 0 / 0.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: -0.022em;
+    -webkit-font-smoothing: antialiased;
+  }
+  html, body { overflow-x: clip; }
+  ::selection { background: rgb(0 113 227 / 0.25); }
+  a { color: var(--link); text-decoration: none; }
+  @media (hover: hover) { a:hover { text-decoration: underline; } }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+  img { display: block; max-width: 100%; height: auto; }
+  p { margin: 0 0 1em; }
+  p:last-child { margin-bottom: 0; }
+
+  .wrap { max-width: 1028px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip:focus { width: auto; height: auto; overflow: visible; clip-path: none; left: 16px; top: 8px; background: var(--page); padding: 6px 10px; z-index: 1; }
+
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .name { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+  header nav { display: flex; gap: 28px; font-size: 14px; letter-spacing: -0.016em; }
+  header nav a { color: var(--text); }
+
+  h1, h2 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(40px, 6.4vw, 64px); line-height: 1.06; letter-spacing: -0.022em; }
+  h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -0.018em; margin-bottom: 20px; }
+
+  .hero { text-align: center; padding-top: 48px; }
+  .lede { font-size: 21px; line-height: 1.38; letter-spacing: -0.012em; color: var(--secondary); max-width: 30em; margin: 20px auto 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: center; margin-top: 28px; }
+  .button { background: var(--button); color: #fff; padding: 11px 22px; border-radius: 980px; }
+  .button:focus-visible { border-radius: 980px; }
+  .button:active { filter: brightness(0.9); }
+  @media (hover: hover) { .button:hover { background: var(--button-hover); text-decoration: none; } }
+  .note { font-size: 14px; letter-spacing: -0.016em; color: var(--secondary); }
+  .hero .note { margin-top: 18px; }
+  .lede, .note { text-wrap: balance; }
+
+  .stage { background: var(--surface); border-radius: 28px; margin-top: 40px; padding: 40px 24px 48px; }
+  .stage img { margin: 0 auto; border-radius: 11px; box-shadow: var(--window-shadow); }
+
+  section.wrap { margin-top: 120px; }
+  .prose { max-width: 34em; }
+  .prose p { color: var(--secondary); }
+
+  .lock { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 72px; align-items: center; }
+  figure { margin: 0; }
+  figure img { border-radius: 12px; box-shadow: var(--sheet-shadow); }
+  figcaption { margin-top: 20px; text-align: center; }
+
+
+  .story { margin-top: 96px; }
+  .story .prose, .column .prose { margin: 0 auto; }
+  .story .prose p { font-size: 21px; line-height: 1.38; letter-spacing: -0.012em; }
+  .column h2 + p { margin-top: 0; }
+  .column .prose + .prose { margin-top: 64px; }
+
+  footer { padding: 72px 0 48px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+  @media (max-width: 800px) {
+    .wrap { padding: 0 20px; }
+    .hero { padding-top: 48px; }
+    .lede { font-size: 19px; }
+    .stage { margin-top: 32px; padding: 20px 10px 28px; border-radius: 20px; }
+    section.wrap { margin-top: 80px; }
+    .lock { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .story { margin-top: 64px; }
+    .story .prose p { font-size: 19px; }
+    .column .prose + .prose { margin-top: 48px; }
+    figure { max-width: 300px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap">
+    <span class="name">Glance</span>
+    <nav aria-label="Main">
+      <a href="https://github.com/davidomisi/glanceunlock/blob/main/docs/security-design.md">Security design</a>
+      <a href="https://github.com/davidomisi/glanceunlock">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <h1>Unlock your Mac by looking at it.</h1>
+    <p class="lede">Glance is free, open-source face unlock for macOS. It uses the infrared camera in a Logitech Brio 4K, so a closed MacBook on your desk still opens for you.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/davidomisi/glanceunlock#build-from-source">Build Glance from source</a>
+      <a href="https://github.com/davidomisi/glanceunlock/blob/main/docs/security-design.md">Read the security design</a>
+    </div>
+    <p class="note">Needs a Logitech Brio 4K, an Apple silicon Mac and, until the installer ships, Xcode 26.</p>
+    <div class="stage">
+      <picture>
+        <source srcset="img/main-ready-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="img/main-ready-light.png" width="520" height="559" alt="The Glance settings window. Unlock with your face is switched on, the login password is encrypted with a key in the Secure Enclave, and a list of recent unlocks.">
+      </picture>
+    </div>
+  </div>
+
+  <section class="wrap story">
+    <div class="prose">
+      <h2>Why I built it</h2>
+      <p>My MacBook runs with the lid closed on two monitors, so Touch ID is out of reach and I typed my password every time I came back to my desk. On the same desk sits a Logitech Brio, a camera that logs you in by face on Windows. On a Mac it is just a webcam, because macOS only sees its colour camera and ignores the infrared one next to it.</p>
+      <p>So I wrote Glance to read that infrared camera directly and unlock the Mac with it.</p>
+    </div>
+  </section>
+
+  <section class="wrap lock">
+    <div class="prose">
+      <h2>How it works</h2>
+      <p>You enrol once in the Glance window by looking at the Brio and then moving your head in two slow circles while it scans your face in infrared. Glance keeps face templates, never a picture of you, and seals them and your login password with a key in the Mac's Secure Enclave. It makes no network connections at all.</p>
+      <p>At the lock screen you touch a key or the mouse, and Glance borrows the camera for at most ten seconds. It reads the Brio at 340 by 340 pixels and 30 frames a second, the infrared mode <a href="https://github.com/davidomisi/glanceunlock/blob/main/docs/windows-hello-parity.md">Microsoft's Windows Hello camera requirements</a> describe. Two frames in a row have to match your face, and both have to pass a liveness check that compares frames with the infrared light on and off.</p>
+      <p>Then it types your login password into the login window, the way you would, because macOS has no supported API for third-party unlock. After a restart, five failed scans or 48 hours it asks for the password again, and so does unplugging the Brio while the Mac is locked.</p>
+    </div>
+    <figure>
+      <picture>
+        <source srcset="img/setup-scan-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="img/setup-scan-light.png" width="460" height="520" loading="lazy" alt="The enrolment sheet. A face seen in infrared sits inside a ring of marks that turn green, above the instruction Hold still.">
+      </picture>
+      <figcaption class="note">The enrolment scan, with the app's stand-in face.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap column">
+    <div class="prose">
+      <h2>Why not Touch ID?</h2>
+      <p>Apple's Magic Keyboard with Touch ID works with the lid closed, and an Apple Watch can unlock a Mac when you wake it. If you already have one of those and like it, you probably don't need Glance. Glance is for a desk that already has a Brio on it, where you'd rather keep the keyboard you have than buy a new one to unlock your Mac.</p>
+    </div>
+    <div class="prose">
+      <h2>Limits</h2>
+      <p>Glance is weaker than Face ID and is not certified by anyone. A photo on a phone or monitor should fail its infrared check (that test with real devices is still to run), and a printed infrared photo can get through, because paper reflects infrared much like skin. It does not protect against malware already running as you, and it does not approve sudo or app prompts. The <a href="https://github.com/davidomisi/glanceunlock/blob/main/docs/security-design.md">security design</a> has the full reasoning.</p>
+    </div>
+    <div class="prose">
+      <h2>Before you install</h2>
+      <p>There is no download yet. A signed and notarised installer is on its way; until then you build Glance yourself from the public GPL code, and the <a href="https://github.com/davidomisi/glanceunlock#build-from-source">README</a> walks you through it.</p>
+      <p>Only the Logitech Brio 4K works, on an Apple silicon Mac with macOS 26 or later (tested on 27.2.1). Glance unlocks at the desk where you enrolled: the same Brio on the same USB port, the same displays connected, and the lid closed if it was closed then. Installing asks for your password once, because Glance runs a system service, and removing it is one command in the README.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap note">
+    <span>Glance 0.1, by David Omisi. GPL-3.0.</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/davidomisi/glanceunlock">Source</a>
+      <a href="https://github.com/davidomisi/glanceunlock/issues">Report an issue</a>
+      <a href="mailto:look@glanceunlock.app">look@glanceunlock.app</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

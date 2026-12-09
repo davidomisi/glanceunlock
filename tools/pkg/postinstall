@@ -1,0 +1,25 @@
+#!/bin/bash
+# Release package, after the files landed: owners, modes, the Time Machine exclusion and the
+# start, in the order tools/install.sh has them. Keep the two in step. The state directory is
+# kept across an update, so its modes are set here again and not left to the package.
+set -euo pipefail
+base="/Library/Application Support/Glance"
+logs=/Library/Logs/Glance
+label=app.glanceunlock.glance.daemon
+plist="/Library/LaunchDaemons/$label.plist"
+
+install -d -o root -g wheel -m 0700 "$base" "$base/state"
+install -d -o root -g wheel -m 0755 "$base/bin" "$logs"
+chown -R root:wheel "$base/bin" "$base/state" "$logs"
+chmod -R u=rwX,go=rX "$base/bin"
+find "$base/state" -type f -exec chmod 0600 {} +
+
+# The sealed password and the templates stay out of backups.
+tmutil addexclusion -p "$base/state" || echo "warning: $base/state could not be excluded from Time Machine; run sudo tmutil addexclusion -p on it by hand" >&2
+
+chown root:wheel "$plist"
+chmod 0644 "$plist"
+
+launchctl bootstrap system "$plist"
+# The new daemon is up: the pre-0.1 one (stopped earlier) loses its plist.
+rm -f /Library/LaunchDaemons/net.omisi.glance.daemon.plist

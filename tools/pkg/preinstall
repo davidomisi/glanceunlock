@@ -1,0 +1,23 @@
+#!/bin/bash
+# Release package, before the files land: the same refusals and the same stop that
+# tools/install.sh does before it copies anything. Keep the two in step.
+set -euo pipefail
+base="/Library/Application Support/Glance"
+logs=/Library/Logs/Glance
+label=app.glanceunlock.glance.daemon
+plist="/Library/LaunchDaemons/$label.plist"
+die() { echo "glance preinstall: $*" >&2; exit 1; }
+
+[ "$3" = / ] || die "Glance installs on the startup volume only"
+# Nothing is created or written through a link somebody planted.
+for d in "$base" "$base/bin" "$base/state" "$base/bin/SFace.mlmodelc" "$logs" "$plist" /Applications/Glance.app; do
+  [ ! -L "$d" ] || die "$d is a symlink: remove it and look at who made it"
+done
+
+launchctl bootout "system/$label" 2>/dev/null || true
+# Builds before 0.1 ran as net.omisi.glance.daemon: stop it; its plist goes once the new daemon runs.
+launchctl bootout system/net.omisi.glance.daemon 2>/dev/null || true
+# Installer adds and replaces files and never removes one: no file of an older model or an
+# older app stays (a leftover inside Glance.app would break its signature seal).
+# An install that fails after this point leaves Glance stopped until the package is run again.
+rm -rf "$base/bin/SFace.mlmodelc" /Applications/Glance.app
