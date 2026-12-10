@@ -9,7 +9,7 @@ is in [docs/windows-hello-parity.md](docs/windows-hello-parity.md).
 ## What you need
 
 - A Mac with Apple silicon.
-- macOS 26 or later. That is what the package is built for. Glance has only been run on
+- macOS 26 or later, the version Glance is built for. Glance has only been run on
   macOS 27.2.1, so older versions are untested.
 - A Logitech Brio 4K with the infrared sensor (USB vendor `0x046d`, product `0x085e`). No other
   camera works.
@@ -161,7 +161,7 @@ sudo tools/uninstall.sh
 This stops the daemon and removes everything under `/Library` that Glance installed, including
 the sealed password, the face templates and the logs. Then move `Glance.app` to the Trash.
 
-If you installed from the package and have no checkout, download `tools/uninstall.sh` from this
+Once the signed package is out: if you installed from it and have no checkout, download `tools/uninstall.sh` from this
 repository and run it with `sudo bash uninstall.sh`.
 
 ## Making a release

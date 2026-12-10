@@ -134,7 +134,7 @@
       <a class="button" href="https://github.com/davidomisi/glanceunlock#build-from-source">Build Glance from source</a>
       <a href="https://github.com/davidomisi/glanceunlock/blob/main/docs/security-design.md">Read the security design</a>
     </div>
-    <p class="note">Needs a Logitech Brio 4K, an Apple silicon Mac and, until the installer ships, Xcode 26.</p>
+    <p class="note">Needs a Logitech Brio 4K, an Apple silicon Mac and, until the installer ships, Xcode 26 or later, Python 3 and a signing certificate you make yourself.</p>
     <div class="stage">
       <picture>
         <source srcset="img/main-ready-dark.png" media="(prefers-color-scheme: dark)">
@@ -179,7 +179,7 @@
     <div class="prose">
       <h2>Before you install</h2>
       <p>There is no download yet. A signed and notarised installer is on its way; until then you build Glance yourself from the public GPL code, and the <a href="https://github.com/davidomisi/glanceunlock#build-from-source">README</a> walks you through it.</p>
-      <p>Only the Logitech Brio 4K works, on an Apple silicon Mac with macOS 26 or later (tested on 27.2.1). Glance unlocks at the desk where you enrolled: the same Brio on the same USB port, the same displays connected, and the lid closed if it was closed then. Installing asks for your password once, because Glance runs a system service, and removing it is one command in the README.</p>
+      <p>Only the Logitech Brio 4K works, on an Apple silicon Mac with macOS 26 or later (tested on 27.2.1). Glance unlocks at the desk where you enrolled: the same Brio on the same USB port, the same displays connected, and the lid closed if it was closed then. Installing asks for your administrator password, because Glance runs a system service. Setup then asks for your login password, which Glance seals on this Mac and types at the lock screen; after a password change you enter it again. The README shows how to remove Glance.</p>
     </div>
   </section>
 </main>
